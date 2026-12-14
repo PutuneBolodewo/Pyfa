@@ -27,7 +27,7 @@ from time import gmtime, strftime
 
 # noinspection PyPackageRequirements
 import wx
-from gui.utils.dark import bindBackgroundToTheme
+from gui.utils.dark import bindBackgroundToTheme, restartApplication
 import wx.adv
 from logbook import Logger
 # noinspection PyPackageRequirements
@@ -493,7 +493,9 @@ class MainFrame(wx.Frame):
 
     def OnShowPreferenceDialog(self, event):
         with PreferenceDialog(self) as dlg:
-            dlg.ShowModal()
+            res = dlg.ShowModal()
+        if res == wx.ID_EXIT:
+            restartApplication(self)
 
     @staticmethod
     def goWiki(event):

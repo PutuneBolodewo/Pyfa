@@ -1,8 +1,11 @@
+import subprocess
+import sys
 import wx
 
 from logbook import Logger
 
-from service.settings import ThemeSettings
+from gui.utils.helpers_wxPython import YesNoDialog
+from service.settings import SettingsProvider, ThemeSettings
 
 
 pyfalog = Logger(__name__)
@@ -102,3 +105,48 @@ def bindBackgroundToTheme(window, sysColor=wx.SYS_COLOUR_WINDOW):
 
 def borderColor():
     return themedColor((64, 64, 64), (191, 191, 191))
+
+
+def confirmThemeRestart():
+    """Ask the user whether to restart pyfa to apply a theme change."""
+    return YesNoDialog(
+        wx.GetTranslation(
+            "Changing the theme requires restarting pyfa to apply.\n"
+            "Restart now to apply? Choose No to discard the change."
+        ),
+        wx.GetTranslation("Restart pyfa"),
+    )
+
+
+def restartApplication(mainFrame):
+    """Spawn a fresh pyfa process and close mainFrame."""
+    cmd = [sys.executable, *sys.argv[1:]] if getattr(sys, 'frozen', False) else [sys.executable, *sys.argv]
+    subprocess.Popen(cmd)
+    mainFrame.Close()
+
+
+def handleThemeChange(choice, themeChoices, themeSettings, mainFrame, confirmFn=None):
+    """Confirm theme change; restart on Yes, revert choice and discard on No."""
+    value = themeChoices[choice.GetSelection()][0]
+    previous = themeSettings.get('theme')
+    if value == previous:
+        return False
+
+    if confirmFn is None:
+        confirmFn = confirmThemeRestart
+
+    if not confirmFn():
+        defaultIdx = next(
+            (i for i, (v, _) in enumerate(themeChoices) if v == ThemeSettings.defaults['theme']), 0)
+        choice.SetSelection(next(
+            (i for i, (v, _) in enumerate(themeChoices) if v == previous), defaultIdx))
+        return False
+
+    themeSettings.set('theme', value)
+    SettingsProvider.getInstance().saveAll()
+    dialog = choice.GetTopLevelParent()
+    if isinstance(dialog, wx.Dialog) and dialog.IsModal():
+        dialog.EndModal(wx.ID_EXIT)
+    else:
+        wx.CallAfter(restartApplication, mainFrame)
+    return True

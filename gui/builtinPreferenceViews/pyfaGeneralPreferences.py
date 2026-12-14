@@ -5,9 +5,9 @@ import gui.globalEvents as GE
 import gui.mainFrame
 from gui.bitmap_loader import BitmapLoader
 from gui.preferenceView import PreferenceView
+from gui.utils.dark import handleThemeChange
 from service.fit import Fit
 from service.settings import SettingsProvider, LocaleSettings, ThemeSettings
-from gui.utils.dark import applyTheme
 import eos.config
 import wx.lib.agw.hyperlink as hl
 
@@ -239,22 +239,7 @@ class PFGeneralPref(PreferenceView):
         self.localeSettings.set('locale', locale.CanonicalName)
 
     def onThemeSelection(self, event):
-        value = self.themeChoices[self.chTheme.GetSelection()][0]
-        self.themeSettings.set("theme", value)
-        applyTheme()
-        self.refreshThemedViews()
-
-    def refreshThemedViews(self):
-        """Redraw the views that pick their colors from gui.utils.dark.isDark()."""
-        fitID = self.mainFrame.getActiveFit()
-        self.sFit.refreshFit(fitID)
-
-        iView = self.mainFrame.marketBrowser.itemView
-        if iView.active:
-            iView.update(iView.active)
-
-        wx.PostEvent(self.mainFrame, GE.FitChanged(fitIDs=(fitID,)))
-        self.mainFrame.Refresh()
+        handleThemeChange(self.chTheme, self.themeChoices, self.themeSettings, self.mainFrame)
 
     def onEosLangSelection(self, event):
         selection = self.chEosLang.GetSelection()
