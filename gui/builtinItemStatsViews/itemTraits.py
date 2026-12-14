@@ -3,6 +3,8 @@ import wx
 # noinspection PyPackageRequirements
 import wx.html
 
+from .helpers import bindThemedHtml
+
 _t = wx.GetTranslation
 
 
@@ -13,12 +15,7 @@ class ItemTraits(wx.Panel):
         self.SetSizer(mainSizer)
 
         self.traits = wx.html.HtmlWindow(self)
-
-        bgcolor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-        fgcolor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
-        self.traits.SetPage("<body bgcolor='{}' text='{}'>{}</body>".format(
-            bgcolor.GetAsString(wx.C2S_HTML_SYNTAX),
-            fgcolor.GetAsString(wx.C2S_HTML_SYNTAX), item.traits.display))
+        bindThemedHtml(self, self.traits, item.traits.display)
 
         self.traits.Bind(wx.EVT_CONTEXT_MENU, self.onPopupMenu)
         self.traits.Bind(wx.EVT_KEY_UP, self.onKeyUp)

@@ -113,7 +113,7 @@ class PFGeneralPref(PreferenceView):
                                  [label for _, label in self.themeChoices], 0)
         current = self.themeSettings.get("theme")
         self.chTheme.SetSelection(next(
-            (i for i, (value, _) in enumerate(self.themeChoices) if value == current), 1))
+            (i for i, (value, _) in enumerate(self.themeChoices) if value == current), 2))
         self.chTheme.Bind(wx.EVT_CHOICE, self.onThemeSelection)
         themeSizer.Add(self.chTheme, 0, wx.ALL | wx.ALIGN_CENTER_VERTICAL, 5)
         mainSizer.Add(themeSizer, 0, wx.EXPAND, 0)

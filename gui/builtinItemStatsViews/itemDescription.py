@@ -4,6 +4,8 @@ import wx
 import wx.html
 import re
 
+from .helpers import bindThemedHtml
+
 _t = wx.GetTranslation
 
 
@@ -12,9 +14,6 @@ class ItemDescription(wx.Panel):
         wx.Panel.__init__(self, parent)
         mainSizer = wx.BoxSizer(wx.VERTICAL)
         self.SetSizer(mainSizer)
-
-        bgcolor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-        fgcolor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
 
         self.description = wx.html.HtmlWindow(self)
         if not item.description:
@@ -25,13 +24,7 @@ class ItemDescription(wx.Panel):
         desc = re.sub("<( *)font( *)color( *)=(.*?)>(?P<inside>.*?)<( *)/( *)font( *)>", r"\g<inside>", desc)
         # Strip URLs
         desc = re.sub("<( *)a(.*?)>(?P<inside>.*?)<( *)/( *)a( *)>", r"\g<inside>", desc)
-        desc = "<body bgcolor='{}' text='{}'>{}</body>".format(
-                bgcolor.GetAsString(wx.C2S_HTML_SYNTAX),
-                fgcolor.GetAsString(wx.C2S_HTML_SYNTAX),
-                desc
-        )
-
-        self.description.SetPage(desc)
+        bindThemedHtml(self, self.description, desc)
 
         mainSizer.Add(self.description, 1, wx.ALL | wx.EXPAND, 0)
         self.Layout()

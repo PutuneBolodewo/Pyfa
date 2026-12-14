@@ -616,8 +616,7 @@ class ThemeSettings:
     """Which color theme the application should use.
 
     SYSTEM follows whatever the desktop reports via wxSystemAppearance; BRIGHT
-    and DARK override it. BRIGHT is the default so that existing installs keep
-    looking exactly as they did.
+    and DARK override it. DARK is the default for new installs.
     """
 
     _instance = None
@@ -627,7 +626,7 @@ class ThemeSettings:
     DARK = 2
 
     defaults = {
-        'theme': BRIGHT,
+        'theme': DARK,
     }
 
     def __init__(self):
