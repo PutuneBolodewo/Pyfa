@@ -68,12 +68,12 @@ CATALOG = 'lang'
 
 
 slotColorMapDark = {
-    FittingSlot.LOW: wx.Colour(44, 36, 19),  # yellow = low slots 24/13
-    FittingSlot.MED: wx.Colour(28, 39, 51),  # blue   = mid slots 8.1/9.5
-    FittingSlot.HIGH: wx.Colour(53, 31, 34),  # red    = high slots 6.5/11.5
+    FittingSlot.LOW: wx.Colour(48, 40, 24),   # subtle amber = low slots
+    FittingSlot.MED: wx.Colour(28, 41, 56),   # subtle blue   = mid slots
+    FittingSlot.HIGH: wx.Colour(56, 33, 37),  # subtle red    = high slots
     FittingSlot.RIG: '',
     FittingSlot.SUBSYSTEM: ''}
-errColorDark = wx.Colour(70, 20, 20)
+errColorDark = wx.Colour(84, 28, 30)
 slotColorMap = {
     FittingSlot.LOW: wx.Colour(250, 235, 204),  # yellow = low slots
     FittingSlot.MED: wx.Colour(188, 215, 241),  # blue   = mid slots

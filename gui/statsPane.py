@@ -29,12 +29,13 @@ import gui.globalEvents as GE
 from gui.statsView import StatsView
 from gui.contextMenu import ContextMenu
 from gui.toggle_panel import TogglePanel
+from gui.utils.dark import bindBackgroundToTheme
 from logbook import Logger
 
 pyfalog = Logger(__name__)
 
 
-class StatsPane(wx.Panel):
+class StatsPane(wx.ScrolledWindow):
     AVAILIBLE_VIEWS = [
         "resources",
         "resistances",
@@ -80,7 +81,9 @@ class StatsPane(wx.Panel):
             view.refreshPanel(fit)
 
     def __init__(self, parent):
-        wx.Panel.__init__(self, parent)
+        wx.ScrolledWindow.__init__(self, parent)
+        self.SetScrollRate(0, 12)
+        bindBackgroundToTheme(self, wx.SYS_COLOUR_BTNFACE)
 
         # Use 25% smaller fonts if MAC or force font size to 8 for msw/linux
 
@@ -127,8 +130,9 @@ class StatsPane(wx.Panel):
             i += 1
             tp.OnStateChange(tp.GetBestSize())
 
-        width, height = self.GetSize()
-        self.SetMinSize((width + 9, -1))
+        self.FitInside()
+        width = max(self.GetBestSize().width, self.GetSize().width)
+        self.SetMinSize((width + 18, -1))
 
         self.mainFrame = gui.mainFrame.MainFrame.getInstance()
         self.mainFrame.Bind(GE.FIT_CHANGED, self.fitChanged)

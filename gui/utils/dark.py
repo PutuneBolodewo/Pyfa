@@ -104,7 +104,27 @@ def bindBackgroundToTheme(window, sysColor=wx.SYS_COLOUR_WINDOW):
     window.Bind(wx.EVT_SYS_COLOUR_CHANGED, onSysColorChanged)
 
 def borderColor():
-    return themedColor((64, 64, 64), (191, 191, 191))
+    return themedColor((208, 213, 221), (62, 67, 76))
+
+
+def surfaceColor():
+    return themedColor((250, 251, 252), (30, 32, 36))
+
+
+def elevatedSurfaceColor():
+    return themedColor((238, 241, 245), (42, 45, 52))
+
+
+def hoverSurfaceColor():
+    return themedColor((226, 231, 238), (54, 58, 67))
+
+
+def accentColor():
+    return themedColor((37, 118, 210), (77, 157, 255))
+
+
+def gaugeBackgroundColor():
+    return themedColor((74, 79, 88), (42, 45, 52))
 
 
 def confirmThemeRestart():

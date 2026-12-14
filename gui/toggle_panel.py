@@ -14,6 +14,8 @@
 
 import wx
 
+from gui.utils.dark import bindBackgroundToTheme, elevatedSurfaceColor
+
 
 class TogglePanel(wx.Panel):
     def __init__(self, parent, force_layout=False, *args, **kargs):
@@ -29,23 +31,24 @@ class TogglePanel(wx.Panel):
 
         # Create the header panel, set sizer, and add to main sizer
         self.header_panel = wx.Panel(self)
+        bindBackgroundToTheme(self.header_panel, elevatedSurfaceColor)
         header_sizer = wx.BoxSizer(wx.HORIZONTAL)
         self.header_panel.SetSizer(header_sizer)
 
         self.main_sizer.Add(self.header_panel, 0, wx.EXPAND | wx.TOP |
-                            wx.BOTTOM | wx.RIGHT, 1)
+                            wx.BOTTOM, 2)
 
         # Add arrow
         self.header_arrow = wx.StaticText(self.header_panel, wx.ID_ANY,
-                                          "\u25bc", size=wx.Size((10, -1)))
-        header_sizer.Add(self.header_arrow, 0, wx.RIGHT, 5)
+                                          "\u25bc", size=wx.Size((12, -1)))
+        header_sizer.Add(self.header_arrow, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.TOP | wx.BOTTOM, 3)
 
         # Add header text
         self.header_label = wx.StaticText(self.header_panel, wx.ID_ANY, "")
         font = parent.GetFont()
         font.SetWeight(wx.BOLD)
         self.header_label.SetFont(font)
-        header_sizer.Add(self.header_label, 0, wx.RIGHT, 5)
+        header_sizer.Add(self.header_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.LEFT | wx.RIGHT | wx.TOP | wx.BOTTOM, 3)
 
         # Add a sizer for additional header items if we need it
         self.hcontent_sizer = wx.BoxSizer(wx.HORIZONTAL)
@@ -101,6 +104,11 @@ class TogglePanel(wx.Panel):
 
     def OnStateChange(self, sz):
         self.SetSize(sz)
+
+        if isinstance(self.parent, wx.ScrolledWindow):
+            self.parent.FitInside()
+            self.parent.Layout()
+            return
 
         self.parent.GetSizer().SetSizeHints(self.parent)
 

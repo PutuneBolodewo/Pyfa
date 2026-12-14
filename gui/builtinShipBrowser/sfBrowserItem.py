@@ -1,6 +1,7 @@
 # noinspection PyPackageRequirements
 import wx
 import gui.utils.draw as drawUtils
+from gui.utils.dark import borderColor, elevatedSurfaceColor, hoverSurfaceColor, surfaceColor
 import gui.mainFrame
 
 SB_ITEM_NORMAL = 0
@@ -424,35 +425,28 @@ class SFBrowserItem(wx.Window):
 
     def RenderBackground(self):
         rect = self.GetRect()
-
-        windowColor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-
         state = self.GetState()
 
-        sFactor = 0.2
-        mFactor = None
-        eFactor = 0
-
         if state == SB_ITEM_HIGHLIGHTED:
-            mFactor = 0.45
-            eFactor = 0.30
-
+            bgColor = hoverSurfaceColor()
         elif state == SB_ITEM_SELECTED | SB_ITEM_HIGHLIGHTED:
-            eFactor = 0.3
+            bgColor = hoverSurfaceColor()
         elif state == SB_ITEM_SELECTED:
-            eFactor = 0.15
+            bgColor = elevatedSurfaceColor()
         else:
-            sFactor = 0.0
+            bgColor = surfaceColor()
 
         if self.bkBitmap:
-            if self.bkBitmap.eFactor == eFactor and self.bkBitmap.sFactor == sFactor and self.bkBitmap.mFactor == mFactor \
+            if getattr(self.bkBitmap, 'bgColor', None) == bgColor \
                     and rect.width == self.bkBitmap.GetWidth() and rect.height == self.bkBitmap.GetHeight():
                 return
-            else:
-                del self.bkBitmap
+            del self.bkBitmap
 
-        self.bkBitmap = drawUtils.RenderGradientBar(windowColor, rect.width, rect.height, sFactor, eFactor, mFactor)
-        self.bkBitmap.state = state
-        self.bkBitmap.sFactor = sFactor
-        self.bkBitmap.eFactor = eFactor
-        self.bkBitmap.mFactor = mFactor
+        bmp = drawUtils.DrawFilledBitmap(rect.width, rect.height, bgColor)
+        mdc = wx.MemoryDC()
+        mdc.SelectObject(bmp)
+        mdc.SetPen(wx.Pen(borderColor(), 1))
+        mdc.DrawLine(0, rect.height - 1, rect.width, rect.height - 1)
+        mdc.SelectObject(wx.NullBitmap)
+        bmp.bgColor = bgColor
+        self.bkBitmap = bmp

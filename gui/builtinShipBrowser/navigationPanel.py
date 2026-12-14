@@ -9,6 +9,7 @@ import gui.utils.color as colorUtils
 import gui.utils.draw as drawUtils
 import gui.utils.fonts as fonts
 from gui.bitmap_loader import BitmapLoader
+from gui.utils.dark import borderColor, elevatedSurfaceColor, hoverSurfaceColor
 from gui.utils.helpers_wxPython import HandleCtrlBackspace
 from service.fit import Fit
 from utils.cjk import isStringCjk
@@ -221,7 +222,7 @@ class NavigationPanel(SFItem.SFBrowserItem):
 
         windowColor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
         textColor = colorUtils.GetSuitable(windowColor, 1)
-        sepColor = colorUtils.GetSuitable(windowColor, 0.2)
+        sepColor = borderColor()
 
         mdc.SetTextForeground(textColor)
 
@@ -237,32 +238,17 @@ class NavigationPanel(SFItem.SFBrowserItem):
 
     def RenderBackground(self):
         rect = self.GetRect()
-
-        windowColor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-
-        sFactor = 0.1
-
         shipGroupsFilter = getattr(self.shipBrowser, "filterShipsWithNoFits", None)
-        if shipGroupsFilter:
-            sFactor = 0.15
-            mFactor = 0.25
-        else:
-            mFactor = 0.2
-
-        eFactor = 0.1
+        bgColor = hoverSurfaceColor() if shipGroupsFilter else elevatedSurfaceColor()
 
         if self.bkBitmap:
-            if self.bkBitmap.eFactor == eFactor and self.bkBitmap.sFactor == sFactor and self.bkBitmap.mFactor == mFactor \
+            if getattr(self.bkBitmap, 'bgColor', None) == bgColor \
                     and rect.width == self.bkBitmap.GetWidth() and rect.height == self.bkBitmap.GetHeight():
                 return
-            else:
-                del self.bkBitmap
+            del self.bkBitmap
 
-        self.bkBitmap = drawUtils.RenderGradientBar(windowColor, rect.width, rect.height, sFactor, eFactor, mFactor, 2)
-
-        self.bkBitmap.sFactor = sFactor
-        self.bkBitmap.eFactor = eFactor
-        self.bkBitmap.mFactor = mFactor
+        self.bkBitmap = drawUtils.DrawFilledBitmap(rect.width, rect.height, bgColor)
+        self.bkBitmap.bgColor = bgColor
 
     def gotoStage(self, stage, data=None):
         self.shipBrowser.recentFits = False

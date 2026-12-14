@@ -3,6 +3,7 @@ import math
 import wx
 
 from gui.utils import anim_effects
+from gui.utils.dark import borderColor, gaugeBackgroundColor
 
 
 # todo: clean class up. Took from pyfa gauge, has a bunch of extra shit we don't need
@@ -19,7 +20,7 @@ class AttributeGauge(wx.Window):
 
         self.guide_lines = guide_lines
 
-        self._border_color = wx.BLACK
+        self._border_color = borderColor()
 
         self.leading_edge = leading_edge
         self.edge_on_neutral = edge_on_neutral
@@ -50,14 +51,21 @@ class AttributeGauge(wx.Window):
         self._old_percentage = 0
         self._show_remaining = False
 
-        self.SetBackgroundColour(wx.Colour(51, 51, 51))
+        self.SetBackgroundColour(gaugeBackgroundColor())
 
         self._tooltip = wx.ToolTip("0.00/100.00")
         self.SetToolTip(self._tooltip)
 
         self.Bind(wx.EVT_PAINT, self.OnPaint)
         self.Bind(wx.EVT_TIMER, self.OnTimer)
+        self.Bind(wx.EVT_SYS_COLOUR_CHANGED, self._onSysColorChanged)
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
+
+    def _onSysColorChanged(self, event):
+        self._border_color = borderColor()
+        self.SetBackgroundColour(gaugeBackgroundColor())
+        self.Refresh()
+        event.Skip()
 
     def OnEraseBackground(self, event):
         pass

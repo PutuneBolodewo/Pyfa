@@ -17,7 +17,8 @@ import copy
 
 import wx
 
-from gui.utils import anim_effects, color as color_utils, draw
+from gui.utils import anim_effects, color as color_utils
+from gui.utils.dark import borderColor, gaugeBackgroundColor
 
 
 _t = wx.GetTranslation
@@ -30,7 +31,7 @@ class PyGauge(wx.Window):
 
         self._size = size
 
-        self._border_color = wx.BLACK
+        self._border_color = borderColor()
         self._bar_color = None
         self._bar_gradient = None
 
@@ -68,7 +69,7 @@ class PyGauge(wx.Window):
 
         self.font = font
 
-        self.SetBackgroundColour(wx.Colour(51, 51, 51))
+        self.SetBackgroundColour(gaugeBackgroundColor())
 
         self._tooltip = wx.ToolTip("0.00/100.00")
         self.SetToolTip(self._tooltip)
@@ -77,7 +78,15 @@ class PyGauge(wx.Window):
         self.Bind(wx.EVT_TIMER, self.OnTimer)
         self.Bind(wx.EVT_ENTER_WINDOW, self.OnWindowEnter)
         self.Bind(wx.EVT_LEAVE_WINDOW, self.OnWindowLeave)
+        self.Bind(wx.EVT_SYS_COLOUR_CHANGED, self._onSysColorChanged)
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
+
+    def _onSysColorChanged(self, event):
+        self._border_color = borderColor()
+        if not self.GetBarColor():
+            self.SetBackgroundColour(gaugeBackgroundColor())
+        self.Refresh()
+        event.Skip()
 
     def OnEraseBackground(self, event):
         pass
@@ -298,41 +307,16 @@ class PyGauge(wx.Window):
             else:
                 color = wx.Colour(191, 48, 48)  # dark red
 
-            color_factor = self.gradient_effect / 100
-            mid_factor = (self.gradient_effect / 2) / 100
-
-            if self.gradient_effect > 0:
-                gradient_color = color_utils.Brighten(color, color_factor)
-                gradient_mid = color_utils.Brighten(color, mid_factor)
-            else:
-                gradient_color = color_utils.Darken(color, color_factor * -1)
-                gradient_mid = color_utils.Darken(color, mid_factor * -1)
-
-            # draw bar
-            gradient_bitmap = draw.DrawGradientBar(
-                r.width,
-                r.height,
-                gradient_mid,
-                color,
-                gradient_color
-            )
-            if gradient_bitmap is not None:
-                dc.DrawBitmap(gradient_bitmap, round(r.left), round(r.top))
+            if r.width > 0 and r.height > 0:
+                dc.SetBrush(wx.Brush(color))
+                dc.SetPen(wx.Pen(color))
+                dc.DrawRectangle(r)
 
         # font stuff begins here
         dc.SetFont(self.font)
 
-        # determine shadow position
-        r = copy.copy(rect)
-        r.left += 1
-        r.top += 1
-
         if self._max_range == 0.01 and self._value > 0:
             format_ = u'\u221e'  # infinity symbol
-            # drop shadow
-            dc.SetTextForeground(wx.Colour(80, 80, 80))  # dark grey
-            dc.DrawLabel(format_, r, wx.ALIGN_CENTER)
-            # text
             dc.SetTextForeground(wx.WHITE)
             dc.DrawLabel(format_, rect, wx.ALIGN_CENTER)
         else:
@@ -349,10 +333,6 @@ class PyGauge(wx.Window):
             else:
                 format_ = "{{0:.{0}f}}%".format(str(self._fraction_digits))
 
-            # drop shadow
-            dc.SetTextForeground(wx.Colour(80, 80, 80))
-            dc.DrawLabel(format_.format(value), r, wx.ALIGN_CENTER)
-            # text
             dc.SetTextForeground(wx.WHITE)
             dc.DrawLabel(format_.format(value), rect, wx.ALIGN_CENTER)
 

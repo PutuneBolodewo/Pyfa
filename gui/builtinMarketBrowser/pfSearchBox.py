@@ -1,7 +1,7 @@
 # noinspection PyPackageRequirements
 import wx
-import gui.utils.color as colorUtils
 import gui.utils.draw as drawUtils
+from gui.utils.dark import borderColor, surfaceColor
 from gui.utils.helpers_wxPython import HandleCtrlBackspace
 
 SearchButton, EVT_SEARCH_BTN = wx.lib.newevent.NewEvent()
@@ -241,12 +241,12 @@ class PFSearchBox(wx.Window):
     def OnPaint(self, event):
         dc = wx.AutoBufferedPaintDC(self)
 
-        bkColor = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW)
-        sepColor = colorUtils.GetSuitable(bkColor, 0.2)
+        bkColor = surfaceColor()
+        sepColor = borderColor()
         rect = self.GetRect()
 
         if self.resized or bkColor != self.bkColor:
-            self.bkBitmap = drawUtils.RenderGradientBar(bkColor, rect.width, rect.height, 0.1, 0.1, 0.2, 2)
+            self.bkBitmap = drawUtils.DrawFilledBitmap(rect.width, rect.height, bkColor)
             self.bkColor = bkColor
             self.UpdateElementsPos(dc)
             self.resized = False

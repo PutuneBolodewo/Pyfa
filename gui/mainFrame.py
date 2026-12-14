@@ -202,7 +202,7 @@ class MainFrame(wx.Frame):
 
         # @todo pheonix: fix all stats stuff
         self.statsPane = StatsPane(self)
-        cstatsSizer.Add(self.statsPane, 0, wx.EXPAND)
+        cstatsSizer.Add(self.statsPane, 1, wx.EXPAND)
 
         mainSizer.Add(cstatsSizer, 0, wx.EXPAND)
 

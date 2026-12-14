@@ -18,7 +18,13 @@ import math
 from functools import lru_cache
 
 import wx
-from gui.utils.dark import bindBackgroundToTheme, borderColor
+from gui.utils.dark import (
+    accentColor,
+    bindBackgroundToTheme,
+    borderColor,
+    elevatedSurfaceColor,
+    surfaceColor,
+)
 import wx.lib.newevent
 
 from gui.bitmap_loader import BitmapLoader
@@ -525,31 +531,24 @@ class _TabRenderer:
         self.ctab_close_bmp = wx.Bitmap(self.ctab_close)
 
     def ComposeTabBack(self):
-        """
-        Creates the tab background bitmap based upon calculated dimension values
-        and modified bitmaps via InitBitmaps()
-        """
-        bk_bmp = wx.Bitmap(round(self.tab_width), round(self.tab_height))
+        """Creates a flat themed tab background bitmap."""
+        w, h = round(self.tab_width), round(self.tab_height)
+        bk_bmp = wx.Bitmap(w, h)
 
         mdc = wx.MemoryDC()
         mdc.SelectObject(bk_bmp)
+        bg = self.selected_color if self.selected else self.inactive_color
+        mdc.SetBackground(wx.Brush(bg))
         mdc.Clear()
 
-        # draw the left bitmap
-        mdc.DrawBitmap(self.ctab_left_bmp, 0, 0)
-
-        # convert middle bitmap and scale to tab width
-        cm = self.ctab_middle_bmp.ConvertToImage()
-        mimg = cm.Scale(round(self.content_width), round(self.ctab_middle.GetHeight()),
-                        wx.IMAGE_QUALITY_NORMAL)
-        mbmp = wx.Bitmap(mimg)
-
-        # draw middle bitmap, offset by left
-        mdc.DrawBitmap(mbmp, round(self.left_width), 0)
-
-        # draw right bitmap offset by left + middle
-        mdc.DrawBitmap(self.ctab_right_bmp,
-                       round(self.content_width + self.left_width), 0)
+        if self.selected:
+            accent = accentColor()
+            mdc.SetPen(wx.Pen(accent))
+            mdc.SetBrush(wx.Brush(accent))
+            mdc.DrawRectangle(0, 0, w, 2)
+        else:
+            mdc.SetPen(wx.Pen(borderColor(), 1))
+            mdc.DrawLine(w - 1, 4, w - 1, h - 4)
 
         mdc.SelectObject(wx.NullBitmap)
 
@@ -563,7 +562,7 @@ class _TabRenderer:
         Initializes regions for tab, which makes it easier to determine if
         given coordinates are included in a region
         """
-        self.tab_region = wx.Region(self.tab_back_bitmap)
+        self.tab_region = wx.Region(0, 0, round(self.tab_width), round(self.tab_height))
         self.close_region = wx.Region(self.ctab_close_bmp)
 
         x_offset = self.content_width \
@@ -573,10 +572,10 @@ class _TabRenderer:
         self.close_region.Offset(round(x_offset), round(y_offset))
 
     def InitColors(self):
-        """Determines colors used for tab, based on system settings"""
-        self.tab_color = wx.SystemSettings.GetColour(wx.SYS_COLOUR_3DFACE)
-        self.inactive_color = color_utils.GetSuitable(self.tab_color, 0.25)
-        self.selected_color = color_utils.GetSuitable(self.tab_color, 0.10)
+        """Determines colors used for tab from the active theme palette."""
+        self.tab_color = elevatedSurfaceColor()
+        self.inactive_color = elevatedSurfaceColor()
+        self.selected_color = surfaceColor()
 
     def Render(self):
         return self.tab_bitmap
@@ -1204,7 +1203,7 @@ class _TabsContainer(wx.Panel):
         #     from Carbon.Appearance import kThemeBrushDialogBackgroundActive
         #     brush.MacSetTheme(kThemeBrushDialogBackgroundActive)
         # else:
-        color = wx.SystemSettings.GetColour(wx.SYS_COLOUR_3DFACE)
+        color = elevatedSurfaceColor()
         brush = wx.Brush(color)
 
         if "wxGTK" not in wx.PlatformInfo:
@@ -1222,13 +1221,7 @@ class _TabsContainer(wx.Panel):
             posx, posy = tab.GetPosition()
 
             if not tab.IsSelected():
-                # drop shadow first
-                mdc.DrawBitmap(self.fxBmps[tab], round(posx), (posy), True)
-                bmp = tab.Render()
-                img = bmp.ConvertToImage()
-                img = img.AdjustChannels(1, 1, 1, 0.85)
-                bmp = wx.Bitmap(img)
-                mdc.DrawBitmap(bmp, round(posx), (posy), True)
+                mdc.DrawBitmap(tab.Render(), round(posx), round(posy), True)
 
                 mdc.SetDeviceOrigin(round(posx), round(posy))
                 tab.DrawText(mdc)
@@ -1240,9 +1233,6 @@ class _TabsContainer(wx.Panel):
         # the front bit behind the preceding tab
         if selected:
             posx, posy = selected.GetPosition()
-            # drop shadow first
-            mdc.DrawBitmap(self.fxBmps[selected], round(posx), round(posy), True)
-
             bmp = selected.Render()
 
             if self.dragging:
